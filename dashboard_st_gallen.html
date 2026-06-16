@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>St. Gallen Business Model Navigator · Dashboard de los 55 Patrones</title>
+<style>
+  :root{
+    --bg:#0f1623; --panel:#16203140; --card:#1b2740; --line:#2a3a57;
+    --ink:#eef3fb; --muted:#9fb0c9;
+    --who:#4f9dff; --what:#22c79b; --how:#f5a623; --why:#e85d9c;
+    --accent:#4f9dff; --accent2:#22c79b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0f1623,#0b1019);color:var(--ink);line-height:1.5}
+  header{padding:26px 30px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(120deg,#13203a,#101826)}
+  header h1{font-size:23px;font-weight:700;letter-spacing:.3px}
+  header h1 span{color:var(--accent)}
+  header p{color:var(--muted);font-size:13.5px;margin-top:5px;max-width:880px}
+  .triangle{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .dim{padding:8px 13px;border-radius:10px;font-size:12.5px;border:1px solid var(--line);
+    background:#0e1726;display:flex;gap:7px;align-items:center}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .layout{display:flex;min-height:calc(100vh - 150px)}
+  aside{width:240px;border-right:1px solid var(--line);padding:18px 14px;flex-shrink:0}
+  aside h3{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:10px}
+  .cat{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:9px;
+    cursor:pointer;font-size:13.5px;color:var(--ink);margin-bottom:4px;border:1px solid transparent;transition:.15s}
+  .cat:hover{background:#16213a}
+  .cat.active{background:#1c2e4f;border-color:var(--accent)}
+  .cat .n{font-size:11px;color:var(--muted);background:#0e1726;border-radius:20px;padding:1px 8px}
+  main{flex:1;padding:20px 26px 60px}
+  .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  #search{flex:1;min-width:220px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);
+    background:#0e1726;color:var(--ink);font-size:14px}
+  #search::placeholder{color:#6f82a0}
+  .filters{display:flex;gap:7px;flex-wrap:wrap}
+  .fbtn{padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:#0e1726;
+    color:var(--muted);font-size:12.5px;cursor:pointer;transition:.15s}
+  .fbtn.on{color:#fff}
+  .fbtn[data-d="Quién"].on{background:var(--who);border-color:var(--who)}
+  .fbtn[data-d="Qué"].on{background:var(--what);border-color:var(--what)}
+  .fbtn[data-d="Cómo"].on{background:var(--how);border-color:var(--how);color:#1a1206}
+  .fbtn[data-d="Valor"].on{background:var(--why);border-color:var(--why)}
+  .count{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;
+    cursor:pointer;transition:.16s;position:relative;overflow:hidden}
+  .pcard:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 26px #0008}
+  .pcard .num{position:absolute;top:10px;right:14px;font-size:30px;font-weight:800;color:#ffffff0d}
+  .pcard h4{font-size:15.5px;margin-bottom:2px}
+  .pcard .en{font-size:11.5px;color:var(--muted);font-style:italic;margin-bottom:9px}
+  .pcard .cat-tag{font-size:10.5px;color:var(--accent2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+  .pcard p{font-size:12.5px;color:#c4d1e6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard .caso-tag{margin-top:11px;font-size:11px;color:var(--accent2);display:flex;align-items:center;gap:5px}
+  .pcard .caso-tag b{color:#dfe9f8;font-weight:600}
+  .dims{display:flex;gap:5px;margin-top:11px}
+  .dims i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .modal{position:fixed;inset:0;background:#06080cdd;display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .modal.show{display:flex}
+  .box{background:linear-gradient(160deg,#1a2540,#141d31);border:1px solid var(--accent);border-radius:18px;
+    max-width:620px;width:100%;padding:28px;max-height:88vh;overflow:auto}
+  .box .en{color:var(--muted);font-style:italic;font-size:13px}
+  .box h2{font-size:23px;margin-bottom:3px}
+  .box .cat-tag{color:var(--accent2);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;margin:10px 0}
+  .box section{margin-top:16px}
+  .box section h5{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+  .box section p{font-size:14px;color:#dde6f4}
+  .casebox{background:#0e1726;border:1px solid var(--line);border-left:3px solid var(--accent2);
+    border-radius:10px;padding:13px 15px}
+  .casebox .firm{font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:4px}
+  .casebox p{font-size:13.5px;color:#dde6f4}
+  .dimrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .dpill{font-size:12px;padding:5px 11px;border-radius:8px;color:#fff;font-weight:600}
+  .examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+  .examples span{background:#0e1726;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:12.5px}
+  .close{float:right;cursor:pointer;color:var(--muted);font-size:24px;line-height:1;margin-top:-6px}
+  .close:hover{color:#fff}
+  footer{text-align:center;color:#5e7193;font-size:11.5px;padding:18px}
+  @media(max-width:760px){aside{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>St. Gallen <span>Business Model Navigator</span> · Dashboard Ejecutivo</h1>
+  <p>Los 55 patrones de innovación en modelos de negocio (Gassmann, Frankenberger &amp; Csik, Universidad de St. Gallen). Toda innovación recombina respuestas a cuatro preguntas — el <b>Triángulo Mágico</b>. Innovar significa cambiar al menos <b>dos</b> de estas dimensiones.</p>
+  <div class="triangle">
+    <div class="dim"><span class="dot" style="background:var(--who)"></span><b>QUIÉN</b> — ¿Quién es el cliente?</div>
+    <div class="dim"><span class="dot" style="background:var(--what)"></span><b>QUÉ</b> — ¿Qué le ofrecemos?</div>
+    <div class="dim"><span class="dot" style="background:var(--how)"></span><b>CÓMO</b> — ¿Cómo se crea el valor?</div>
+    <div class="dim"><span class="dot" style="background:var(--why)"></span><b>VALOR</b> — ¿Por qué es rentable?</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <h3>Categorías</h3>
+    <div id="cats"></div>
+  </aside>
+  <main>
+    <div class="tools">
+      <input id="search" placeholder="🔍  Buscar patrón, empresa o palabra clave…">
+      <div class="filters">
+        <button class="fbtn" data-d="Quién">Quién</button>
+        <button class="fbtn" data-d="Qué">Qué</button>
+        <button class="fbtn" data-d="Cómo">Cómo</button>
+        <button class="fbtn" data-d="Valor">Valor</button>
+      </div>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<footer>Dashboard académico · Basado en <i>The Business Model Navigator</i> (Gassmann, Frankenberger &amp; Csik, 2014) · Uso educativo</footer>
+
+<script>
+const DC={ "Quién":"var(--who)","Qué":"var(--what)","Cómo":"var(--how)","Valor":"var(--why)" };
+const P=[
+{id:1,es:"Add-on (Complementos)",en:"Add-on",cat:"Precios e ingresos",dims:["Qué","Valor"],desc:"La oferta base es económica, pero numerosos extras opcionales elevan el precio final. El cliente paga solo por lo que necesita y la empresa captura márgenes altos en los complementos.",ex:["Ryanair","SAP","Industria automotriz"],caso:{firm:"Ryanair",txt:"Vende el billete base a precio mínimo y factura aparte equipaje, selección de asiento, embarque prioritario y comida a bordo. Los extras opcionales aportan cerca de un tercio de sus ingresos totales."}},
+{id:2,es:"Afiliación (Affiliation)",en:"Affiliation",cat:"Plataformas y comunidad",dims:["Cómo","Valor"],desc:"Se obtienen ingresos por comisión al dirigir clientes o ventas hacia terceros. El afiliado solo cobra cuando se concreta la transacción, alineando incentivos.",ex:["Amazon Associates","Pinterest","CJ Affiliate"],caso:{firm:"Amazon Associates",txt:"Millones de blogs y webs insertan enlaces a productos de Amazon y reciben una comisión solo cuando el visitante referido compra, convirtiendo a terceros en una fuerza de ventas sin costo fijo."}},
+{id:3,es:"Aikido",en:"Aikido",cat:"Experiencia y marca",dims:["Qué","Cómo"],desc:"Como en el arte marcial, se ofrece lo opuesto al estándar de la industria, evitando la confrontación directa con los competidores y atrayendo a quienes rechazan la norma dominante.",ex:["Cirque du Soleil","Nintendo Wii","The Body Shop"],caso:{firm:"Cirque du Soleil",txt:"Eliminó los animales y las estrellas costosas del circo tradicional y fusionó acrobacia con teatro y música, creando un espectáculo premium para adultos fuera de la competencia clásica."}},
+{id:4,es:"Subasta (Auction)",en:"Auction",cat:"Precios e ingresos",dims:["Qué","Valor"],desc:"El precio no es fijo: lo determina la disposición a pagar de los clientes mediante pujas. Maximiza el ingreso al capturar el valor real percibido por cada comprador.",ex:["eBay","Google AdWords","Priceline"],caso:{firm:"eBay",txt:"No fija precios: los compradores pujan entre sí y el mercado revela cuánto vale realmente cada artículo, capturando la máxima disposición a pagar de cada postor."}},
+{id:5,es:"Trueque (Barter)",en:"Barter",cat:"Cliente, datos y fidelización",dims:["Qué","Valor"],desc:"Intercambio de bienes o servicios sin dinero de por medio. Una parte recibe algo de valor (visibilidad, datos, producto) a cambio de lo que ofrece.",ex:["Lufthansa (millas)","P&G (muestras)","Publicidad por producto"],caso:{firm:"Procter & Gamble",txt:"Reparte muestras gratuitas de sus productos (pañales, detergentes) a hospitales y nuevas madres a cambio de acceso temprano, prueba del producto y fidelidad futura, sin cobrar en efectivo."}},
+{id:6,es:"Máquina de efectivo (Cash Machine)",en:"Cash Machine",cat:"Precios e ingresos",dims:["Cómo","Valor"],desc:"El cliente paga antes de que la empresa pague a sus proveedores, generando un ciclo de caja negativo que financia el crecimiento sin capital externo.",ex:["Amazon","Dell","Groupon"],caso:{firm:"Amazon",txt:"Cobra al cliente en el instante de la compra pero paga a sus proveedores 30-60 días después; ese capital de trabajo negativo financió buena parte de su expansión sin recurrir a deuda."}},
+{id:7,es:"Venta cruzada (Cross-Selling)",en:"Cross-Selling",cat:"Experiencia y marca",dims:["Qué","Valor"],desc:"Se aprovecha la relación y los canales existentes para vender productos complementarios ajenos al core, aumentando el ingreso por cliente con bajo costo marginal.",ex:["IKEA","Shell (tiendas)","Aldi (no-food)"],caso:{firm:"IKEA",txt:"Además de muebles vende comida sueca, plantas, accesorios de hogar y servicios de montaje, elevando el ticket medio aprovechando el tráfico que ya generan sus tiendas."}},
+{id:8,es:"Financiación colectiva (Crowdfunding)",en:"Crowdfunding",cat:"Plataformas y comunidad",dims:["Cómo","Valor"],desc:"El proyecto se financia con pequeñas aportaciones de muchas personas, que validan la demanda y a menudo se convierten en los primeros clientes y embajadores.",ex:["Kickstarter","Pebble","Indiegogo"],caso:{firm:"Pebble",txt:"Recaudó más de 10 millones de dólares en Kickstarter antes de fabricar su smartwatch: los propios clientes financiaron la producción y validaron la demanda por adelantado."}},
+{id:9,es:"Colaboración abierta (Crowdsourcing)",en:"Crowdsourcing",cat:"Plataformas y comunidad",dims:["Cómo"],desc:"Tareas tradicionalmente internas se externalizan a una comunidad amplia, reduciendo costos y multiplicando ideas, contenido o soluciones.",ex:["Wikipedia","Threadless","P&G Connect+Develop"],caso:{firm:"Wikipedia",txt:"Voluntarios de todo el mundo redactan y editan los artículos, construyendo la mayor enciclopedia de la historia sin una plantilla de redactores ni costos de contenido."}},
+{id:10,es:"Fidelización (Customer Loyalty)",en:"Customer Loyalty",cat:"Cliente, datos y fidelización",dims:["Qué","Valor"],desc:"Se recompensa la repetición de compra con beneficios y puntos, aumentando la retención y generando datos valiosos sobre el comportamiento del cliente.",ex:["Payback","Amazon Prime","American Airlines"],caso:{firm:"Amazon Prime",txt:"Por una cuota anual ofrece envíos gratis, vídeo y música; los miembros compran mucho más y se quedan más tiempo, blindando la relación frente a la competencia."}},
+{id:11,es:"Digitalización (Digitization)",en:"Digitization",cat:"Gratuito y digital",dims:["Qué","Cómo"],desc:"Productos o servicios físicos se transforman en digitales, eliminando costos logísticos y permitiendo escala global instantánea.",ex:["Spotify","Netflix","WhatsApp"],caso:{firm:"Spotify",txt:"Convirtió la música física (CDs) en streaming bajo demanda, eliminando fabricación y distribución y dando acceso instantáneo a decenas de millones de canciones desde cualquier dispositivo."}},
+{id:12,es:"Venta directa (Direct Selling)",en:"Direct Selling",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"Se vende directamente al cliente final, eliminando intermediarios. Mejora márgenes, control de marca y relación con el consumidor.",ex:["Dell","Nespresso","Tupperware"],caso:{firm:"Nespresso",txt:"Vende sus cápsulas directamente al consumidor a través de su web, su club y sus boutiques propias, controlando la marca, los márgenes y la relación sin depender de minoristas."}},
+{id:13,es:"Comercio electrónico (E-Commerce)",en:"E-Commerce",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"La oferta se comercializa únicamente en línea, suprimiendo el costo de tiendas físicas y ampliando el alcance y la disponibilidad 24/7.",ex:["Amazon","Zappos","Dell"],caso:{firm:"Zappos",txt:"Vendió calzado exclusivamente online con envíos y devoluciones gratuitas durante 365 días, eliminando el costo de tiendas físicas y compitiendo con un servicio al cliente excepcional."}},
+{id:14,es:"Venta de experiencias (Experience Selling)",en:"Experience Selling",cat:"Experiencia y marca",dims:["Qué","Valor"],desc:"El valor reside en la experiencia emocional que rodea al producto, no solo en su función. Permite cobrar un sobreprecio significativo.",ex:["Starbucks","Harley-Davidson","Nespresso"],caso:{firm:"Starbucks",txt:"Cobra un precio premium no por el café en sí, sino por el 'tercer lugar': ambiente, wifi, personalización del pedido y experiencia de marca que el cliente paga gustoso."}},
+{id:15,es:"Tarifa plana (Flat Rate)",en:"Flat Rate",cat:"Precios e ingresos",dims:["Valor"],desc:"Un pago fijo único da acceso ilimitado al producto o servicio. Simplifica la decisión del cliente y da previsibilidad de ingresos.",ex:["Netflix","Buffet libre","Sandals Resorts"],caso:{firm:"Netflix",txt:"Una cuota fija mensual da acceso ilimitado a todo el catálogo de series y películas, eliminando la fricción de decidir título a título y dando ingresos predecibles a la empresa."}},
+{id:16,es:"Propiedad fraccionada (Fractional Ownership)",en:"Fractional Ownership",cat:"Acceso vs. propiedad",dims:["Qué","Valor"],desc:"Varios clientes comparten la propiedad de un activo costoso y su uso, accediendo a bienes que individualmente no podrían costear.",ex:["NetJets","Mobility CarSharing","HomeBuy"],caso:{firm:"NetJets",txt:"Los clientes compran una fracción de un jet privado y un derecho a determinadas horas de vuelo al año, accediendo a la aviación privada sin asumir el costo y la gestión del avión completo."}},
+{id:17,es:"Franquicia (Franchising)",en:"Franchising",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"El propietario licencia su marca y modelo operativo a franquiciados que aportan capital y gestión local, permitiendo expansión rápida con bajo riesgo.",ex:["McDonald's","Subway","Marriott"],caso:{firm:"McDonald's",txt:"La gran mayoría de sus restaurantes son operados por franquiciados que aportan capital y gestión local bajo marca, recetas y procesos estandarizados, permitiendo una expansión global con bajo riesgo de capital."}},
+{id:18,es:"Freemium",en:"Freemium",cat:"Gratuito y digital",dims:["Qué","Valor"],desc:"La versión básica es gratuita para captar masa de usuarios; una fracción paga por funciones premium. El bajo costo marginal digital lo hace viable.",ex:["Spotify","LinkedIn","Dropbox"],caso:{firm:"Dropbox",txt:"Ofrece almacenamiento gratuito limitado para captar usuarios y cobra a quienes necesitan más espacio o funciones de equipo; una pequeña fracción de pago sostiene a la enorme base gratuita."}},
+{id:19,es:"De empujar a tirar (From Push to Pull)",en:"From Push to Pull",cat:"Cadena de valor",dims:["Cómo"],desc:"La cadena de valor se reorienta a la demanda real del cliente en lugar de la previsión, reduciendo inventarios y aumentando la flexibilidad.",ex:["Toyota (just-in-time)","Zara","Dell"],caso:{firm:"Toyota",txt:"Su sistema just-in-time fabrica cada componente solo cuando la línea lo demanda, sincronizando la producción con los pedidos reales y minimizando inventario y desperdicio."}},
+{id:20,es:"Disponibilidad garantizada (Guaranteed Availability)",en:"Guaranteed Availability",cat:"Acceso vs. propiedad",dims:["Qué","Valor"],desc:"Se garantiza contractualmente que el producto estará operativo, minimizando el tiempo de inactividad del cliente. El valor es la fiabilidad, no el objeto.",ex:["Rolls-Royce 'Power by the Hour'","Hilti","IBM"],caso:{firm:"Rolls-Royce — Power by the Hour",txt:"Las aerolíneas no compran el motor: pagan por cada hora que el motor funciona en vuelo, con disponibilidad y mantenimiento garantizados. Rolls-Royce vende fiabilidad, no hardware."}},
+{id:21,es:"Ingresos ocultos (Hidden Revenue)",en:"Hidden Revenue",cat:"Gratuito y digital",dims:["Quién","Valor"],desc:"El usuario no paga; un tercero (generalmente anunciantes) financia la oferta. El ingreso se desacopla del consumo directo del servicio.",ex:["Google","Facebook","Medios gratuitos"],caso:{firm:"Google",txt:"El usuario busca de forma totalmente gratuita; son los anunciantes quienes pagan por aparecer junto a los resultados, desacoplando por completo el ingreso del consumo del servicio."}},
+{id:22,es:"Marca de ingrediente (Ingredient Branding)",en:"Ingredient Branding",cat:"Experiencia y marca",dims:["Qué","Valor"],desc:"Un componente se convierte en marca propia que añade valor al producto final, diferenciándolo y permitiendo capturar parte del precio.",ex:["Intel Inside","Gore-Tex","Shimano"],caso:{firm:"Intel Inside",txt:"El procesador, un componente invisible, se convirtió en una marca visible con su pegatina y jingle; los fabricantes de PC la exhiben porque transmite confianza y permite a Intel capturar prima."}},
+{id:23,es:"Integrador (Integrator)",en:"Integrator",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"La empresa controla internamente todas las etapas de la cadena de valor, capturando todos los márgenes y asegurando calidad y velocidad.",ex:["Zara","Ford (histórico)","BHP"],caso:{firm:"Zara",txt:"Controla diseño, fabricación, logística y tiendas propias, lo que le permite detectar tendencias y reponer colecciones nuevas en pocas semanas mientras captura el margen de toda la cadena."}},
+{id:24,es:"Jugador de capa (Layer Player)",en:"Layer Player",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"La empresa se especializa en un único eslabón de la cadena de valor y lo ofrece a múltiples industrias, logrando escala y experiencia profunda.",ex:["PayPal","TRUSTe","Dennemeyer"],caso:{firm:"PayPal",txt:"Se especializa únicamente en el eslabón de los pagos online y lo ofrece como servicio a millones de comercios y plataformas de cualquier sector, logrando escala y experiencia profunda en ese nicho."}},
+{id:25,es:"Explotar datos del cliente (Leverage Customer Data)",en:"Leverage Customer Data",cat:"Cliente, datos y fidelización",dims:["Qué","Valor"],desc:"Los datos recopilados se convierten en el activo monetizable: para mejorar productos, vender publicidad dirigida o comercializar información.",ex:["Google","Facebook","23andMe"],caso:{firm:"Google",txt:"Monetiza los datos de búsqueda, ubicación y navegación de sus usuarios para ofrecer a los anunciantes una segmentación de altísima precisión, convirtiendo el comportamiento en su principal activo."}},
+{id:26,es:"Licencia (License)",en:"License",cat:"Cadena de valor",dims:["Qué","Valor"],desc:"En lugar de fabricar, la empresa monetiza su propiedad intelectual licenciándola a terceros, obteniendo regalías con bajo capital empleado.",ex:["ARM","Disney","IBM (patentes)"],caso:{firm:"ARM",txt:"No fabrica ni un solo chip: licencia sus diseños de procesadores a Apple, Qualcomm, Samsung y otros, cobrando una regalía por cada uno de los miles de millones de dispositivos que los incorporan."}},
+{id:27,es:"Cautiverio (Lock-In)",en:"Lock-In",cat:"Cliente, datos y fidelización",dims:["Qué","Valor"],desc:"Se generan costos de cambio (técnicos, contractuales o de ecosistema) que retienen al cliente y aseguran ingresos recurrentes.",ex:["Gillette","Nespresso","Ecosistema Apple"],caso:{firm:"Nespresso",txt:"Sus cafeteras solo funcionan con cápsulas propias patentadas; una vez comprada la máquina, el cliente queda atado a comprar el consumible a Nespresso, asegurando ingresos recurrentes de alto margen."}},
+{id:28,es:"Larga cola (Long Tail)",en:"Long Tail",cat:"Plataformas y comunidad",dims:["Qué","Valor"],desc:"En lugar de pocos éxitos de venta, se ofrece un catálogo enorme de productos de nicho. La suma de muchas ventas pequeñas genera gran volumen.",ex:["Amazon","Netflix","YouTube"],caso:{firm:"Amazon",txt:"Vende millones de títulos de nicho que ninguna librería física podría almacenar; la suma de muchísimas ventas pequeñas de productos poco populares supera al puñado de superventas."}},
+{id:29,es:"Sacar más provecho (Make More of It)",en:"Make More of It",cat:"Cadena de valor",dims:["Qué","Cómo"],desc:"El know-how o la capacidad excedente desarrollados internamente se ofrecen como servicio a terceros, generando ingresos adicionales.",ex:["Amazon AWS","Porsche Consulting","Festo Didactic"],caso:{firm:"Amazon Web Services",txt:"Amazon convirtió la enorme capacidad de servidores que había construido para su propia tienda en un servicio cloud para terceros; hoy AWS es su división más rentable."}},
+{id:30,es:"Personalización masiva (Mass Customization)",en:"Mass Customization",cat:"Experiencia y marca",dims:["Qué","Cómo"],desc:"Se combinan la eficiencia de la producción en masa con productos adaptados a cada cliente mediante módulos y plataformas flexibles.",ex:["Dell","Nike By You","mymuesli"],caso:{firm:"Nike By You",txt:"El cliente personaliza colores, materiales y texto de sus zapatillas en una plataforma online, y Nike las fabrica con procesos modulares flexibles, uniendo escala industrial y producto único."}},
+{id:31,es:"Sin lujos (No Frills)",en:"No Frills",cat:"Precios e ingresos",dims:["Qué","Valor"],desc:"Se elimina todo lo superfluo para ofrecer el precio más bajo posible, enfocándose en la función esencial para clientes sensibles al precio.",ex:["Ryanair","Aldi","McDonald's"],caso:{firm:"Aldi",txt:"Ofrece un surtido reducido de marcas propias, tiendas austeras y mínima publicidad para eliminar todo costo superfluo y vender productos básicos al precio más bajo posible."}},
+{id:32,es:"Modelo de negocio abierto (Open Business)",en:"Open Business Model",cat:"Plataformas y comunidad",dims:["Cómo","Valor"],desc:"El valor se crea colaborando sistemáticamente con socios externos, integrando recursos y conocimiento que la empresa no posee.",ex:["Valve","Procter & Gamble","Quirky"],caso:{firm:"P&G — Connect + Develop",txt:"Procter & Gamble abrió su I+D a inventores y socios externos: una parte sustancial de sus nuevos productos nace de ideas de fuera, acelerando la innovación sin cargar todo el costo internamente."}},
+{id:33,es:"Código abierto (Open Source)",en:"Open Source",cat:"Plataformas y comunidad",dims:["Cómo","Valor"],desc:"El producto se ofrece de forma abierta y gratuita; los ingresos provienen de servicios complementarios como soporte, integración o consultoría.",ex:["Red Hat","Mozilla","Android"],caso:{firm:"Red Hat",txt:"Regala su distribución de Linux de forma abierta y cobra a las empresas por soporte certificado, actualizaciones de seguridad y servicios, construyendo un negocio de miles de millones sobre software gratuito."}},
+{id:34,es:"Orquestador (Orchestrator)",en:"Orchestrator",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"La empresa coordina una red de socios y se concentra en sus competencias clave (diseño, marca), externalizando el resto de la cadena.",ex:["Nike","Apple","Li & Fung"],caso:{firm:"Nike",txt:"Se concentra en diseño, marketing y marca, mientras externaliza casi toda la fabricación a una red mundial de proveedores que orquesta sin poseer fábricas propias."}},
+{id:35,es:"Pago por uso (Pay Per Use)",en:"Pay Per Use",cat:"Acceso vs. propiedad",dims:["Valor"],desc:"El cliente paga exactamente según su consumo real, sin compromisos fijos. Alinea costo y valor y reduce barreras de entrada.",ex:["car2go","Amazon AWS","Hilti Fleet"],caso:{firm:"Amazon Web Services",txt:"Las empresas pagan solo por la capacidad de cómputo y almacenamiento que realmente consumen, por segundo o por gigabyte, sin inversión inicial ni compromisos fijos."}},
+{id:36,es:"Paga lo que quieras (Pay What You Want)",en:"Pay What You Want",cat:"Precios e ingresos",dims:["Valor"],desc:"El cliente decide cuánto pagar, incluso cero. Funciona apelando a la equidad y el vínculo emocional, ampliando el alcance y la buena voluntad.",ex:["Radiohead","Humble Bundle","Panera Cares"],caso:{firm:"Radiohead",txt:"Lanzó el álbum 'In Rainbows' dejando que cada fan eligiera cuánto pagar, incluso nada; apelando a la equidad y al vínculo con la banda, recaudó millones y generó enorme atención."}},
+{id:37,es:"Entre pares (Peer to Peer)",en:"Peer to Peer",cat:"Plataformas y comunidad",dims:["Qué","Cómo"],desc:"La plataforma conecta a particulares para que intercambien bienes, servicios o dinero directamente, sin un proveedor central.",ex:["Airbnb","eBay","LendingClub"],caso:{firm:"Airbnb",txt:"Conecta a particulares que alquilan sus casas con viajeros que buscan alojamiento, gestionando confianza y pagos, sin poseer ni un solo inmueble propio."}},
+{id:38,es:"Contrato por desempeño (Performance-based Contracting)",en:"Performance-based Contracting",cat:"Acceso vs. propiedad",dims:["Qué","Valor"],desc:"El cliente paga por el resultado obtenido (horas de vuelo, copias impresas), no por el producto. El proveedor asume el riesgo operativo.",ex:["Rolls-Royce","Xerox","BASF"],caso:{firm:"Xerox",txt:"En lugar de vender la fotocopiadora, cobra por copia impresa: instala y mantiene el equipo y el cliente paga por el resultado, asumiendo Xerox el riesgo operativo y de averías."}},
+{id:39,es:"Maquinilla y hoja (Razor and Blade)",en:"Razor and Blade",cat:"Precios e ingresos",dims:["Qué","Valor"],desc:"El producto base se vende barato (o a pérdida) y los consumibles recurrentes, caros, generan el beneficio sostenido en el tiempo.",ex:["Gillette","Nespresso","HP (tinta)"],caso:{firm:"Gillette",txt:"Vende la maquinilla de afeitar a precio muy bajo, casi regalada, y obtiene el beneficio sostenido de las hojas de recambio recurrentes que el cliente compra una y otra vez."}},
+{id:40,es:"Alquilar en vez de comprar (Rent Instead of Buy)",en:"Rent Instead of Buy",cat:"Acceso vs. propiedad",dims:["Qué","Valor"],desc:"El cliente accede al producto por un periodo mediante alquiler en lugar de comprarlo, reduciendo su desembolso inicial y su riesgo.",ex:["Hilti","Rent-a-Bike","MachineryLink"],caso:{firm:"Hilti",txt:"En lugar de venderlas, ofrece sus herramientas profesionales en régimen de flota por una cuota mensual que incluye reparación y reposición, eliminando para la constructora el desembolso y la gestión de averías."}},
+{id:41,es:"Reparto de ingresos (Revenue Sharing)",en:"Revenue Sharing",cat:"Plataformas y comunidad",dims:["Cómo","Valor"],desc:"Se comparten ingresos con socios complementarios, alineando intereses y creando un ecosistema donde todos ganan con el crecimiento.",ex:["Apple App Store","Groupon","CDnow"],caso:{firm:"Apple App Store",txt:"Reparte los ingresos de cada venta con los desarrolladores (históricamente ~70/30), alineando incentivos: cuanto más venden las apps, más gana Apple, y el ecosistema se llena de contenido."}},
+{id:42,es:"Ingeniería inversa (Reverse Engineering)",en:"Reverse Engineering",cat:"Cadena de valor",dims:["Qué","Cómo"],desc:"Se analiza el producto de un competidor para ofrecer una alternativa equivalente más barata, sin asumir el costo de I+D original.",ex:["Pelikan","Denner","Brilliance China"],caso:{firm:"Pelikan",txt:"Analiza los cartuchos de tinta y tóner de las grandes marcas de impresoras y produce consumibles compatibles equivalentes a menor precio, sin asumir el costo de desarrollo original."}},
+{id:43,es:"Innovación inversa (Reverse Innovation)",en:"Reverse Innovation",cat:"Cliente, datos y fidelización",dims:["Qué","Cómo"],desc:"Se desarrollan productos simples y asequibles para mercados emergentes y luego se exportan, adaptados, a los mercados desarrollados.",ex:["GE (ECG portátil)","Nokia","Logitech"],caso:{firm:"General Electric",txt:"Desarrolló un electrocardiógrafo portátil y barato para la India y la China rurales y, tras su éxito, lo llevó adaptado a hospitales y ambulancias de los mercados desarrollados."}},
+{id:44,es:"Robin Hood",en:"Robin Hood",cat:"Sostenibilidad e impacto",dims:["Quién","Valor"],desc:"Se cobra más a los clientes adinerados para subsidiar el acceso de los de bajos ingresos al mismo producto o servicio, con impacto social.",ex:["TOMS Shoes","Aravind Eye Care","Warby Parker"],caso:{firm:"Aravind Eye Care",txt:"Cobra tarifas de mercado a los pacientes que pueden pagar y con ese excedente subvenciona cirugías de cataratas gratuitas o casi gratuitas para los pobres, manteniéndose rentable y con gran impacto social."}},
+{id:45,es:"Autoservicio (Self-Service)",en:"Self-Service",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"El cliente realiza parte del trabajo (montaje, servicio) a cambio de un precio menor. Reduce costos laborales y puede mejorar la experiencia.",ex:["IKEA","McDonald's","Gasolineras"],caso:{firm:"IKEA",txt:"El cliente localiza, recoge del almacén, transporta y monta él mismo los muebles a cambio de precios sensiblemente más bajos, trasladando parte del trabajo y del costo laboral al comprador."}},
+{id:46,es:"Tienda dentro de tienda (Shop-in-Shop)",en:"Shop-in-Shop",cat:"Cadena de valor",dims:["Cómo","Valor"],desc:"Un comercio se instala dentro del espacio de otro mayor, compartiendo tráfico de clientes y reduciendo costos de ubicación para ambos.",ex:["Tchibo","Bosch","Deutsche Post"],caso:{firm:"Tchibo",txt:"Instala córneres con su café y su rotación semanal de productos dentro de supermercados y otras tiendas, aprovechando el tráfico ajeno y ahorrándose el costo de abrir locales propios."}},
+{id:47,es:"Proveedor de soluciones (Solution Provider)",en:"Solution Provider",cat:"Experiencia y marca",dims:["Qué","Valor"],desc:"Se ofrece una solución integral (producto + servicios + consumibles) que cubre toda la necesidad del cliente desde un único proveedor.",ex:["Apple","John Deere","Tetra Pak"],caso:{firm:"Apple",txt:"Integra hardware (iPhone, Mac), software, iCloud, App Store y soporte en una solución completa y coherente desde un único proveedor, cubriendo toda la necesidad digital del cliente."}},
+{id:48,es:"Suscripción (Subscription)",en:"Subscription",cat:"Precios e ingresos",dims:["Valor"],desc:"El cliente paga una cuota periódica por acceso continuo. Genera ingresos recurrentes y predecibles y fortalece la relación a largo plazo.",ex:["Netflix","Salesforce","Dollar Shave Club"],caso:{firm:"Salesforce",txt:"En vez de vender licencias de software, cobra una cuota periódica por usuario por el acceso continuo a su CRM en la nube, generando ingresos recurrentes y predecibles y una relación duradera."}},
+{id:49,es:"Supermercado (Supermarket)",en:"Supermarket",cat:"Experiencia y marca",dims:["Qué","Valor"],desc:"Se ofrece un surtido muy amplio bajo un mismo techo a precios bajos, atrayendo gran volumen de clientes con la conveniencia de la variedad.",ex:["Walmart","The Home Depot","Toys 'R' Us"],caso:{firm:"Walmart",txt:"Reúne un surtido enorme de categorías bajo un mismo techo a precios consistentemente bajos; el gran volumen de clientes y su poder de compra le permiten mantener esos precios."}},
+{id:50,es:"Apuntar a la base de la pirámide (Target the Poor)",en:"Target the Poor",cat:"Sostenibilidad e impacto",dims:["Quién","Qué"],desc:"Se diseñan productos asequibles para clientes de bajos ingresos, un mercado enorme y desatendido, mediante bajo costo y alto volumen.",ex:["Grameen Bank","Tata Nano","Hindustan Unilever"],caso:{firm:"Hindustan Unilever",txt:"Vende champú, jabón y detergente en sobres monodosis a precios mínimos, haciendo accesibles sus productos a millones de consumidores de bajos ingresos mediante bajo costo y altísimo volumen."}},
+{id:51,es:"De la basura al efectivo (Trash to Cash)",en:"Trash to Cash",cat:"Sostenibilidad e impacto",dims:["Qué","Valor"],desc:"Los residuos de un proceso se convierten en materia prima de nuevos productos con valor, reduciendo costos y mejorando la sostenibilidad.",ex:["Freitag","Emeco","Greenwire"],caso:{firm:"Freitag",txt:"Fabrica bolsos y accesorios únicos a partir de lonas de camión usadas, cinturones de seguridad desechados y cámaras de bicicleta, convirtiendo residuos en productos de diseño de alto valor."}},
+{id:52,es:"Mercado de dos lados (Two-Sided Market)",en:"Two-Sided Market",cat:"Plataformas y comunidad",dims:["Qué","Cómo"],desc:"La plataforma sirve a dos grupos de clientes interdependientes y se beneficia de los efectos de red: cuantos más hay de un lado, más valioso es el otro.",ex:["Google","Airbnb","Tarjetas de crédito"],caso:{firm:"Airbnb",txt:"Sirve a anfitriones y a huéspedes a la vez: cada nuevo anfitrión hace la plataforma más atractiva para los viajeros, y cada nuevo viajero la hace más valiosa para los anfitriones (efecto de red)."}},
+{id:53,es:"Lujo extremo (Ultimate Luxury)",en:"Ultimate Luxury",cat:"Experiencia y marca",dims:["Quién","Qué"],desc:"Productos y servicios extremadamente exclusivos dirigidos al segmento más alto, con calidad, estatus y márgenes excepcionales.",ex:["Lamborghini","Burj Al Arab","Rolls-Royce"],caso:{firm:"Rolls-Royce (automóviles)",txt:"Fabrica vehículos hechos a medida, prácticamente artesanales, para el segmento más alto del mercado; la exclusividad, la personalización y el estatus justifican precios y márgenes excepcionales."}},
+{id:54,es:"Diseñado por el usuario (User Designed)",en:"User Designed",cat:"Plataformas y comunidad",dims:["Qué","Cómo"],desc:"El cliente diseña el producto y, en ocasiones, lo comercializa. La empresa aporta la plataforma, producción y distribución.",ex:["Threadless","Lego Ideas","Apple App Store"],caso:{firm:"Threadless",txt:"Los usuarios diseñan camisetas y la comunidad vota cuáles le gustan; Threadless solo produce y vende los diseños ganadores, eliminando el riesgo de inventario y de acierto creativo."}},
+{id:55,es:"Marca blanca (White Label)",en:"White Label",cat:"Cadena de valor",dims:["Qué","Cómo"],desc:"La empresa fabrica productos que otros venden bajo su propia marca. Permite aprovechar capacidad productiva sin invertir en marca o canal.",ex:["Foxconn","Marcas de distribuidor","Richelieu Foods"],caso:{firm:"Foxconn",txt:"Fabrica electrónica de consumo (incluidos los iPhone) que Apple y muchas otras marcas venden bajo su propio nombre, aprovechando su enorme capacidad productiva sin invertir en marca ni en canal de venta."}}
+];
+
+const CATS=[...new Set(P.map(p=>p.cat))];
+let activeCat="Todas", activeDims=new Set(), q="";
+
+const catBox=document.getElementById('cats');
+function renderCats(){
+  const all=[{c:"Todas",n:P.length},...CATS.map(c=>({c,n:P.filter(p=>p.cat===c).length}))];
+  catBox.innerHTML=all.map(o=>`<div class="cat ${o.c===activeCat?'active':''}" data-c="${o.c}"><span>${o.c}</span><span class="n">${o.n}</span></div>`).join('');
+  catBox.querySelectorAll('.cat').forEach(el=>el.onclick=()=>{activeCat=el.dataset.c;renderCats();render();});
+}
+
+function render(){
+  const grid=document.getElementById('grid');
+  let list=P.filter(p=>{
+    if(activeCat!=="Todas"&&p.cat!==activeCat)return false;
+    if(activeDims.size&&![...activeDims].every(d=>p.dims.includes(d)))return false;
+    if(q){const hay=(p.es+p.en+p.desc+p.cat+p.ex.join(" ")+p.caso.firm+p.caso.txt).toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  });
+  document.getElementById('count').textContent=`${list.length} de 55 patrones`;
+  grid.innerHTML=list.map(p=>`
+    <div class="pcard" data-id="${p.id}">
+      <div class="num">${String(p.id).padStart(2,'0')}</div>
+      <div class="cat-tag">${p.cat}</div>
+      <h4>${p.es.split(' (')[0]}</h4>
+      <div class="en">${p.en}</div>
+      <p>${p.desc}</p>
+      <div class="caso-tag">💼 Caso: <b>${p.caso.firm}</b></div>
+      <div class="dims">${p.dims.map(d=>`<i style="background:${DC[d]}" title="${d}"></i>`).join('')}</div>
+    </div>`).join('');
+  grid.querySelectorAll('.pcard').forEach(el=>el.onclick=()=>openModal(+el.dataset.id));
+}
+
+function openModal(id){
+  const p=P.find(x=>x.id===id);
+  document.getElementById('box').innerHTML=`
+    <span class="close" onclick="document.getElementById('modal').classList.remove('show')">×</span>
+    <div class="cat-tag">Patrón ${String(p.id).padStart(2,'0')} · ${p.cat}</div>
+    <h2>${p.es.split(' (')[0]}</h2>
+    <div class="en">${p.en}</div>
+    <section><h5>Lógica del patrón</h5><p>${p.desc}</p></section>
+    <section><h5>Ejemplo empresarial</h5>
+      <div class="casebox"><div class="firm">💼 ${p.caso.firm}</div><p>${p.caso.txt}</p></div>
+    </section>
+    <section><h5>Dimensiones que transforma</h5>
+      <div class="dimrow">${p.dims.map(d=>`<span class="dpill" style="background:${DC[d]};${d==='Cómo'?'color:#1a1206':''}">${d}</span>`).join('')}</div>
+    </section>
+    <section><h5>Otros ejemplos representativos</h5>
+      <div class="examples">${p.ex.map(e=>`<span>${e}</span>`).join('')}</div>
+    </section>`;
+  document.getElementById('modal').classList.add('show');
+}
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('show');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal').classList.remove('show');});
+
+document.getElementById('search').oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
+document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{
+  const d=b.dataset.d;if(activeDims.has(d)){activeDims.delete(d);b.classList.remove('on');}else{activeDims.add(d);b.classList.add('on');}render();
+});
+
+renderCats();render();
+</script>
+</body>
+</html>
